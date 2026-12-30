@@ -52,10 +52,13 @@
 
                 <p:dataTable id="tabela" binding="#{tabela}" value="#{tarefaListaBean.tarefas}" var="tarefa" rowKey="#{tarefa.id}"
                              paginator="true" rows="10" paginatorPosition="bottom" paginatorAlwaysVisible="false"
-                             emptyMessage="Nenhuma tarefa encontrada." reflow="true"
+                             emptyMessage="Nenhuma tarefa encontrada." reflow="true" size="small"
                              rowStyleClass="#{tarefaListaBean.atrasada(tarefa) ? 'atrasada' : null}">
                     <p:column headerText="Número" width="70">#{tarefa.id}</p:column>
-                    <p:column headerText="Título" width="220">#{tarefa.titulo}</p:column>
+                    <p:column headerText="Título" width="140">
+                        <p:commandLink id="titulo" value="#{tarefa.titulo}" action="#{tarefaListaBean.abrirDetalhes(tarefa.id)}"
+                                       process="@this" update=":form:tabela :mensagens :detalhes" styleClass="titulo"/>
+                    </p:column>
                     <p:column headerText="Responsável" width="120">#{tarefa.responsavel.nome}</p:column>
                     <p:column headerText="Prioridade" width="85">
                         <p:tag value="#{tarefa.prioridade.descricao}"
@@ -71,23 +74,37 @@
                             #{tarefa.situacao.descricao}
                             <h:outputText value="Atrasada" styleClass="texto-atrasada"
                                           rendered="#{tarefaListaBean.atrasada(tarefa)}"/>
+                            <div>
+                                <p:tag value="Bloqueada" severity="warning" rendered="#{tarefa.bloqueada}"/>
+                            </div>
+                            <h:outputText value="Depende da tarefa #{tarefa.dependeDe.id}" styleClass="dica" rendered="#{tarefa.esperandoOutra}"/>
                         </div>
                     </p:column>
-                    <p:column headerText="Ações" width="175">
-                        <h:link outcome="cadastro" value="Editar">
-                            <f:param name="id" value="#{tarefa.id}"/>
-                        </h:link>
-                        |
-                        <p:commandLink id="excluir" value="Excluir" action="#{tarefaListaBean.excluir(tarefa.id)}"
-                                       process="@this" update=":form:tabela :mensagens">
-                            <p:confirm header="Excluir tarefa" icon="pi pi-exclamation-triangle"
-                                       message="Deseja excluir a tarefa #{tarefa.id}?"/>
-                        </p:commandLink>
-                        <h:panelGroup rendered="#{tarefa.situacao == 'EM_ANDAMENTO'}">
+                    <p:column headerText="Ações" width="250">
+                        <div class="opcoes">
+                            <h:link outcome="cadastro" value="Editar">
+                                <f:param name="id" value="#{tarefa.id}"/>
+                            </h:link>
                             |
-                            <p:commandLink id="concluir" value="Concluir" action="#{tarefaListaBean.concluir(tarefa.id)}"
-                                           process="@this" update=":form:tabela :mensagens"/>
-                        </h:panelGroup>
+                            <p:commandLink id="excluir" value="Excluir" action="#{tarefaListaBean.excluir(tarefa.id)}"
+                                           process="@this" update=":form:tabela :mensagens">
+                                <p:confirm header="Excluir tarefa" icon="pi pi-exclamation-triangle"
+                                           message="Deseja excluir a tarefa #{tarefa.id}?"/>
+                            </p:commandLink>
+                            <h:panelGroup rendered="#{tarefa.bloqueada}">
+                                |
+                                <p:commandLink id="desbloquear" value="Desbloquear" action="#{tarefaListaBean.desbloquear(tarefa.id)}"
+                                               process="@this" update=":form:tabela :mensagens"/>
+                            </h:panelGroup>
+                            <h:panelGroup rendered="#{tarefa.situacao == 'EM_ANDAMENTO' and not tarefa.bloqueada}">
+                                |
+                                <p:commandLink id="bloquear" value="Bloquear" action="#{tarefaListaBean.abrirBloqueio(tarefa)}"
+                                               process="@this" update=":mensagens :bloqueio"/>
+                                |
+                                <p:commandLink id="concluir" value="Concluir" action="#{tarefaListaBean.concluir(tarefa.id)}"
+                                               process="@this" update=":form:tabela :mensagens"/>
+                            </h:panelGroup>
+                        </div>
                     </p:column>
                 </p:dataTable>
             </p:panel>
@@ -97,5 +114,96 @@
                 <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes"/>
             </p:confirmDialog>
         </h:form>
+
+        <p:dialog id="detalhes" header="Detalhes da tarefa" visible="#{tarefaListaBean.tarefaSelecionada != null}"
+                  modal="true" closeOnEscape="true" width="500" responsive="true" fitViewport="true">
+            <h:panelGroup rendered="#{tarefaListaBean.tarefaSelecionada != null}">
+                <dl class="detalhes">
+                    <div class="largo">
+                        <dt>Título</dt>
+                        <dd>#{tarefaListaBean.tarefaSelecionada.titulo}</dd>
+                    </div>
+                    <div class="largo">
+                        <dt>Descrição</dt>
+                        <dd class="descricao">#{empty tarefaListaBean.tarefaSelecionada.descricao.trim() ? 'Sem descrição.' : tarefaListaBean.tarefaSelecionada.descricao}</dd>
+                    </div>
+                    <div>
+                        <dt>Número</dt>
+                        <dd>#{tarefaListaBean.tarefaSelecionada.id}</dd>
+                    </div>
+                    <div>
+                        <dt>Responsável</dt>
+                        <dd>#{tarefaListaBean.tarefaSelecionada.responsavel.nome}</dd>
+                    </div>
+                    <div>
+                        <dt>Prioridade</dt>
+                        <dd>#{tarefaListaBean.tarefaSelecionada.prioridade.descricao}</dd>
+                    </div>
+                    <div>
+                        <dt>Deadline</dt>
+                        <dd>
+                            <h:outputText value="#{tarefaListaBean.tarefaSelecionada.deadline}">
+                                <f:convertDateTime type="localDate" pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </dd>
+                    </div>
+                    <div class="largo">
+                        <dt>Situação</dt>
+                        <dd>
+                            #{tarefaListaBean.tarefaSelecionada.situacao.descricao}
+                            <h:outputText value="Atrasada" styleClass="texto-atrasada"
+                                          rendered="#{tarefaListaBean.atrasada(tarefaListaBean.tarefaSelecionada)}"/>
+                            <p:tag value="Bloqueada" severity="warning" rendered="#{tarefaListaBean.tarefaSelecionada.bloqueada}"/>
+                        </dd>
+                    </div>
+                    <h:panelGroup layout="block" rendered="#{tarefaListaBean.tarefaSelecionada.dependeDe != null}"
+                                  styleClass="largo #{tarefaListaBean.tarefaSelecionada.esperandoOutra ? 'aviso' : ''}">
+                        <dt>Depende de</dt>
+                        <dd>
+                            #{tarefaListaBean.tarefaSelecionada.dependeDe.id} - #{tarefaListaBean.tarefaSelecionada.dependeDe.titulo}
+                            (#{tarefaListaBean.tarefaSelecionada.dependeDe.situacao.descricao})
+                        </dd>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" rendered="#{tarefaListaBean.tarefaSelecionada.motivoBloqueio != null}"
+                                  styleClass="largo aviso">
+                        <dt>Motivo do bloqueio</dt>
+                        <dd class="descricao">#{tarefaListaBean.tarefaSelecionada.motivoBloqueio}</dd>
+                    </h:panelGroup>
+                </dl>
+            </h:panelGroup>
+        </p:dialog>
+
+        <p:dialog id="bloqueio" widgetVar="bloqueio" header="Bloquear tarefa #{tarefaListaBean.tarefaParaBloquear.id}"
+                  visible="#{tarefaListaBean.tarefaParaBloquear != null}"
+                  modal="true" closeOnEscape="true" width="500" responsive="true" fitViewport="true">
+            <h:form id="formBloqueio">
+                <strong class="titulo">#{tarefaListaBean.tarefaParaBloquear.titulo}</strong>
+                <p>Por que ela está parada? Preencha pelo menos um dos campos.</p>
+                <div class="linha">
+                    <div class="campo">
+                        <p:outputLabel for="dependeDe" value="Depende de:"/>
+                        <p:selectOneMenu id="dependeDe" value="#{tarefaListaBean.dependeDeId}" autoWidth="false">
+                            <f:selectItem itemLabel="Nenhuma tarefa" itemValue=""/>
+                            <f:selectItems value="#{tarefaListaBean.outrasTarefas}" var="t"
+                                           itemLabel="#{t.id} - #{t.titulo}" itemValue="#{t.id}"/>
+                        </p:selectOneMenu>
+                        <span class="dica">Libera sozinha quando a outra tarefa for concluída.</span>
+                        <p:message for="dependeDe"/>
+                    </div>
+                </div>
+                <div class="campo">
+                    <p:outputLabel for="motivo" value="Motivo:"/>
+                    <p:inputTextarea id="motivo" value="#{tarefaListaBean.motivoBloqueio}" rows="3" maxlength="500"
+                                     autoResize="false"/>
+                    <span class="dica">Fica bloqueada até alguém clicar em "Desbloquear".</span>
+                    <p:message for="motivo"/>
+                </div>
+                <div class="acoes direita">
+                    <p:commandButton value="Cancelar" type="button" onclick="PF('bloqueio').hide()" styleClass="ui-button-flat"/>
+                    <p:commandButton id="confirmar" value="Bloquear" action="#{tarefaListaBean.bloquear}"
+                                     update=":form:tabela :mensagens :bloqueio"/>
+                </div>
+            </h:form>
+        </p:dialog>
     </ui:define>
 </ui:composition>

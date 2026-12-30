@@ -60,6 +60,17 @@
                                       converterMessage="Informe uma data válida no formato dd/mm/aaaa."/>
                         <p:message for="deadline"/>
                     </div>
+                    <div class="campo">
+                        <p:outputLabel for="dependeDe" value="Depende de:"/>
+                        <p:selectOneMenu id="dependeDe" value="#{tarefaCadastroBean.dependeDeId}" autoWidth="false"
+                                         disabled="#{tarefaCadastroBean.tarefa.situacao == 'CONCLUIDA'}">
+                            <f:selectItem itemLabel="Nenhuma tarefa" itemValue=""/>
+                            <f:selectItems value="#{tarefaCadastroBean.outrasTarefas}" var="t"
+                                           itemLabel="#{t.id} - #{t.titulo}" itemValue="#{t.id}"/>
+                        </p:selectOneMenu>
+                        <span class="dica">Opcional. A tarefa fica bloqueada até a outra ser concluída.</span>
+                        <p:message for="dependeDe"/>
+                    </div>
                 </div>
                 <div class="acoes centro">
                     <p:commandButton id="salvar" value="#{tarefaCadastroBean.edicao ? 'Salvar' : 'Cadastrar'}"

@@ -1,5 +1,6 @@
 package br.com.pedrogama.tarefas.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -46,6 +47,22 @@ public class Tarefa implements Serializable {
     @NotNull(message = "Informe a situação.")
     @Enumerated(EnumType.STRING)
     private Situacao situacao;
+
+    @Size(max = 500, message = "O motivo deve ter no máximo 500 caracteres.")
+    @Column(name = "motivo_bloqueio")
+    private String motivoBloqueio;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "depende_de_id")
+    private Tarefa dependeDe;
+
+    public boolean isBloqueada() {
+        return motivoBloqueio != null || isEsperandoOutra();
+    }
+
+    public boolean isEsperandoOutra() {
+        return dependeDe != null && dependeDe.getSituacao() != Situacao.CONCLUIDA;
+    }
 
     public Long getId() {
         return id;
@@ -101,5 +118,21 @@ public class Tarefa implements Serializable {
 
     public void setSituacao(Situacao situacao) {
         this.situacao = situacao;
+    }
+
+    public String getMotivoBloqueio() {
+        return motivoBloqueio;
+    }
+
+    public void setMotivoBloqueio(String motivoBloqueio) {
+        this.motivoBloqueio = motivoBloqueio;
+    }
+
+    public Tarefa getDependeDe() {
+        return dependeDe;
+    }
+
+    public void setDependeDe(Tarefa dependeDe) {
+        this.dependeDe = dependeDe;
     }
 }

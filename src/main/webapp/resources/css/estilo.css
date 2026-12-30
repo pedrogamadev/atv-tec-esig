@@ -35,6 +35,8 @@ body {
     flex: 1 1 220px;
     flex-direction: column;
     gap: 0.25rem;
+    /* sem isto, uma opção de texto longo esticaria o campo para fora da tela */
+    min-width: 0;
 }
 
 .campo-curto {
@@ -63,16 +65,21 @@ body {
     text-decoration: none;
 }
 
+/* as colunas encolhem com a janela, para as ações não ficarem escondidas */
+.ui-datatable .ui-datatable-tablewrapper table {
+    table-layout: auto;
+}
+
 /* um título longo sem espaços não pode esticar a tabela */
-.ui-datatable-data td {
-    overflow-wrap: break-word;
+.titulo {
+    overflow-wrap: anywhere;
 }
 
 .ui-datatable .ui-datatable-data tr.atrasada {
     background: #fdecea;
 }
 
-/* em tela média a tabela rola para o lado; em tela pequena o reflow empilha as colunas */
+/* se ainda não couber, a tabela rola para o lado; em tela pequena o reflow empilha as colunas */
 .ui-datatable-tablewrapper {
     overflow-x: auto;
 }
@@ -81,13 +88,73 @@ body {
     white-space: nowrap;
 }
 
-.situacao {
+.situacao,
+.opcoes {
     display: inline-block;
     vertical-align: middle;
+}
+
+.situacao {
+    white-space: nowrap;
 }
 
 .texto-atrasada {
     display: block;
     color: #b71c1c;
     font-weight: 600;
+}
+
+.detalhes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem 1rem;
+    margin: 0;
+}
+
+.detalhes .largo {
+    grid-column: 1 / -1;
+}
+
+.detalhes dt {
+    font-weight: 600;
+}
+
+.detalhes dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* destaca o que está parando a tarefa */
+.aviso {
+    padding: 0.5rem 0.75rem;
+    border-left: 4px solid #fbc02d;
+    background: #fff8e1;
+}
+
+.dica {
+    color: #5f6b76;
+    font-size: 0.8rem;
+}
+
+/* mantém as quebras de linha digitadas no cadastro */
+.descricao {
+    white-space: pre-line;
+}
+
+/* a largura fixa da janela passaria da tela no celular, e uma opção de texto longo também */
+.ui-dialog,
+.ui-selectonemenu-panel {
+    max-width: 95vw;
+}
+
+.ui-selectonemenu-panel .ui-selectonemenu-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* texto longo termina em "..." antes da seta do campo */
+.ui-selectonemenu .ui-selectonemenu-label {
+    box-sizing: border-box;
+    padding-right: 2.5rem;
+    text-overflow: ellipsis;
 }
