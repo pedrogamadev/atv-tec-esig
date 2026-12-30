@@ -58,8 +58,9 @@ public class TarefaService {
             validarDeadline(tarefa.getDeadline());
         }
         tarefa.setResponsavel(buscarResponsavel(responsavelId));
-        // A tarefa pode ter sido concluída enquanto a tela de edição estava aberta.
+        // A tarefa pode ter sido concluída ou bloqueada enquanto a tela de edição estava aberta.
         tarefa.setSituacao(atual.getSituacao());
+        tarefa.setMotivoBloqueio(atual.getMotivoBloqueio());
         return tarefaRepository.salvar(tarefa);
     }
 
@@ -68,7 +69,37 @@ public class TarefaService {
         if (tarefa.getSituacao() == Situacao.CONCLUIDA) {
             throw new RegraNegocioException("Esta tarefa já está concluída.");
         }
+        if (tarefa.isBloqueada()) {
+            throw new RegraNegocioException("Esta tarefa está bloqueada. Desbloqueie antes de concluir.");
+        }
         tarefa.setSituacao(Situacao.CONCLUIDA);
+        tarefaRepository.salvar(tarefa);
+    }
+
+    public void bloquear(Long id, String motivo) {
+        Tarefa tarefa = buscar(id);
+        if (tarefa.getSituacao() == Situacao.CONCLUIDA) {
+            throw new RegraNegocioException("Uma tarefa concluída não pode ser bloqueada.");
+        }
+        if (tarefa.isBloqueada()) {
+            throw new RegraNegocioException("Esta tarefa já está bloqueada.");
+        }
+        if (motivo == null || motivo.isBlank()) {
+            throw new RegraNegocioException("Informe o motivo do bloqueio.");
+        }
+        if (motivo.trim().length() > 500) {
+            throw new RegraNegocioException("O motivo deve ter no máximo 500 caracteres.");
+        }
+        tarefa.setMotivoBloqueio(motivo.trim());
+        tarefaRepository.salvar(tarefa);
+    }
+
+    public void desbloquear(Long id) {
+        Tarefa tarefa = buscar(id);
+        if (!tarefa.isBloqueada()) {
+            throw new RegraNegocioException("Esta tarefa não está bloqueada.");
+        }
+        tarefa.setMotivoBloqueio(null);
         tarefaRepository.salvar(tarefa);
     }
 

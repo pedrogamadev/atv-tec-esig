@@ -81,7 +81,8 @@ body {
     white-space: nowrap;
 }
 
-.situacao {
+.situacao,
+.opcoes {
     display: inline-block;
     vertical-align: middle;
 }

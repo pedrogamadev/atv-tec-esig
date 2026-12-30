@@ -2,6 +2,7 @@ package br.com.pedrogama.tarefas.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -142,6 +143,113 @@ class TarefaServiceTest {
         assertFalse(service.estaAtrasada(tarefaExistente(ontem, Situacao.CONCLUIDA)));
     }
 
+    @Test
+    void bloqueiaGuardandoOMotivo() {
+        Tarefa tarefa = tarefaNoBanco(hoje, Situacao.EM_ANDAMENTO);
+
+        service.bloquear(ID, "  Aguardando o cliente  ");
+
+        assertTrue(tarefa.isBloqueada());
+        assertEquals("Aguardando o cliente", tarefa.getMotivoBloqueio());
+        assertEquals(Situacao.EM_ANDAMENTO, tarefa.getSituacao());
+        verify(tarefaRepository).salvar(tarefa);
+    }
+
+    @Test
+    void naoBloqueiaSemMotivo() {
+        Tarefa tarefa = tarefaNoBanco(hoje, Situacao.EM_ANDAMENTO);
+
+        assertThrows(RegraNegocioException.class, () -> service.bloquear(ID, null));
+        assertThrows(RegraNegocioException.class, () -> service.bloquear(ID, "   "));
+
+        assertFalse(tarefa.isBloqueada());
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
+    @Test
+    void limitaOMotivoEm500Caracteres() {
+        Tarefa tarefa = tarefaNoBanco(hoje, Situacao.EM_ANDAMENTO);
+
+        assertThrows(RegraNegocioException.class, () -> service.bloquear(ID, "a".repeat(501)));
+        verify(tarefaRepository, never()).salvar(any());
+
+        service.bloquear(ID, "a".repeat(500));
+        verify(tarefaRepository).salvar(tarefa);
+    }
+
+    @Test
+    void naoBloqueiaTarefaConcluida() {
+        tarefaNoBanco(hoje, Situacao.CONCLUIDA);
+
+        assertThrows(RegraNegocioException.class, () -> service.bloquear(ID, "Aguardando o cliente"));
+
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
+    @Test
+    void naoBloqueiaDuasVezes() {
+        Tarefa tarefa = tarefaBloqueadaNoBanco();
+
+        assertThrows(RegraNegocioException.class, () -> service.bloquear(ID, "Outro motivo"));
+
+        assertEquals("Aguardando o cliente", tarefa.getMotivoBloqueio());
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
+    @Test
+    void desbloqueiaApagandoOMotivo() {
+        Tarefa tarefa = tarefaBloqueadaNoBanco();
+
+        service.desbloquear(ID);
+
+        assertFalse(tarefa.isBloqueada());
+        assertNull(tarefa.getMotivoBloqueio());
+        verify(tarefaRepository).salvar(tarefa);
+    }
+
+    @Test
+    void naoDesbloqueiaTarefaQueNaoEstaBloqueada() {
+        tarefaNoBanco(hoje, Situacao.EM_ANDAMENTO);
+
+        assertThrows(RegraNegocioException.class, () -> service.desbloquear(ID));
+
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
+    @Test
+    void naoConcluiTarefaBloqueada() {
+        Tarefa tarefa = tarefaBloqueadaNoBanco();
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class, () -> service.concluir(ID));
+
+        assertEquals("Esta tarefa está bloqueada. Desbloqueie antes de concluir.", erro.getMessage());
+        assertEquals(Situacao.EM_ANDAMENTO, tarefa.getSituacao());
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
+    @Test
+    void editarMantemOBloqueio() {
+        tarefaBloqueadaNoBanco();
+        responsavelExiste();
+        // A tela de edição foi aberta antes do bloqueio, então não conhece o motivo.
+        Tarefa editada = tarefaExistente(hoje, Situacao.EM_ANDAMENTO);
+
+        service.atualizar(editada, RESPONSAVEL_ID);
+
+        assertEquals("Aguardando o cliente", editada.getMotivoBloqueio());
+        verify(tarefaRepository).salvar(editada);
+    }
+
+    @Test
+    void naoBloqueiaNemDesbloqueiaTarefaInexistente() {
+        when(tarefaRepository.buscarPorId(ID)).thenReturn(Optional.empty());
+
+        assertThrows(RegraNegocioException.class, () -> service.bloquear(ID, "Aguardando o cliente"));
+        assertThrows(RegraNegocioException.class, () -> service.desbloquear(ID));
+
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
     private Tarefa novaTarefa(LocalDate deadline) {
         Tarefa tarefa = new Tarefa();
         tarefa.setTitulo("Estudar JSF");
@@ -160,6 +268,12 @@ class TarefaServiceTest {
     private Tarefa tarefaNoBanco(LocalDate deadline, Situacao situacao) {
         Tarefa tarefa = tarefaExistente(deadline, situacao);
         when(tarefaRepository.buscarPorId(ID)).thenReturn(Optional.of(tarefa));
+        return tarefa;
+    }
+
+    private Tarefa tarefaBloqueadaNoBanco() {
+        Tarefa tarefa = tarefaNoBanco(hoje, Situacao.EM_ANDAMENTO);
+        tarefa.setMotivoBloqueio("Aguardando o cliente");
         return tarefa;
     }
 

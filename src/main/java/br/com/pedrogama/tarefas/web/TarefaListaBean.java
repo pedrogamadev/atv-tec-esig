@@ -26,6 +26,8 @@ public class TarefaListaBean implements Serializable {
     private List<Tarefa> tarefas;
     private List<Responsavel> responsaveis;
     private Tarefa tarefaSelecionada;
+    private Long idParaBloquear;
+    private String motivoBloqueio;
 
     @PostConstruct
     public void iniciar() {
@@ -43,9 +45,30 @@ public class TarefaListaBean implements Serializable {
         } catch (RegraNegocioException e) {
             // Sem tarefa selecionada, a janela não abre.
             tarefaSelecionada = null;
-            mostrarErro(e.getMessage());
+            mostrarErro(null, e.getMessage());
         }
         buscar();
+    }
+
+    public void abrirBloqueio(Long id) {
+        idParaBloquear = id;
+        motivoBloqueio = null;
+    }
+
+    public void bloquear() {
+        try {
+            tarefaService.bloquear(idParaBloquear, motivoBloqueio);
+            // A janela fica aberta enquanto houver um id. Com erro ele continua aqui, e ela não fecha.
+            idParaBloquear = null;
+            mostrarSucesso("Tarefa bloqueada com sucesso.");
+        } catch (RegraNegocioException e) {
+            mostrarErro("formBloqueio:motivo", e.getMessage());
+        }
+        buscar();
+    }
+
+    public void desbloquear(Long id) {
+        executar(() -> tarefaService.desbloquear(id), "Tarefa desbloqueada com sucesso.");
     }
 
     public void concluir(Long id) {
@@ -59,16 +82,21 @@ public class TarefaListaBean implements Serializable {
     private void executar(Runnable acao, String mensagemSucesso) {
         try {
             acao.run();
-            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(mensagemSucesso));
+            mostrarSucesso(mensagemSucesso);
         } catch (RegraNegocioException e) {
-            mostrarErro(e.getMessage());
+            mostrarErro(null, e.getMessage());
         }
         buscar();
     }
 
-    private void mostrarErro(String texto) {
+    private void mostrarSucesso(String texto) {
+        FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(texto));
+    }
+
+    // Sem campo, a mensagem aparece no topo da página. Com campo, aparece embaixo dele.
+    private void mostrarErro(String campo, String texto) {
         FacesContext.getCurrentInstance()
-                .addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, texto, null));
+                .addMessage(campo, new FacesMessage(FacesMessage.SEVERITY_ERROR, texto, null));
     }
 
     public boolean atrasada(Tarefa tarefa) {
@@ -85,6 +113,18 @@ public class TarefaListaBean implements Serializable {
 
     public Tarefa getTarefaSelecionada() {
         return tarefaSelecionada;
+    }
+
+    public Long getIdParaBloquear() {
+        return idParaBloquear;
+    }
+
+    public String getMotivoBloqueio() {
+        return motivoBloqueio;
+    }
+
+    public void setMotivoBloqueio(String motivoBloqueio) {
+        this.motivoBloqueio = motivoBloqueio;
     }
 
     public List<Responsavel> getResponsaveis() {
