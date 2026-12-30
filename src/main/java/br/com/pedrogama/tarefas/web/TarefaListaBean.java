@@ -26,7 +26,7 @@ public class TarefaListaBean implements Serializable {
     private List<Tarefa> tarefas;
     private List<Responsavel> responsaveis;
     private Tarefa tarefaSelecionada;
-    private Long idParaBloquear;
+    private Tarefa tarefaParaBloquear;
     private String motivoBloqueio;
     private Long dependeDeId;
     private List<Tarefa> outrasTarefas;
@@ -52,18 +52,18 @@ public class TarefaListaBean implements Serializable {
         buscar();
     }
 
-    public void abrirBloqueio(Long id) {
-        idParaBloquear = id;
+    public void abrirBloqueio(Tarefa tarefa) {
+        tarefaParaBloquear = tarefa;
         motivoBloqueio = null;
         dependeDeId = null;
-        outrasTarefas = tarefaService.listarOutrasEmAndamento(id);
+        outrasTarefas = tarefaService.listarOutrasEmAndamento(tarefa.getId());
     }
 
     public void bloquear() {
         try {
-            tarefaService.bloquear(idParaBloquear, motivoBloqueio, dependeDeId);
-            // A janela fica aberta enquanto houver um id. Com erro ele continua aqui, e ela não fecha.
-            idParaBloquear = null;
+            tarefaService.bloquear(tarefaParaBloquear.getId(), motivoBloqueio, dependeDeId);
+            // A janela fica aberta enquanto houver uma tarefa aqui. Com erro ela continua, e a janela não fecha.
+            tarefaParaBloquear = null;
             mostrarSucesso("Tarefa bloqueada com sucesso.");
         } catch (RegraNegocioException e) {
             mostrarErro("formBloqueio:motivo", e.getMessage());
@@ -119,8 +119,8 @@ public class TarefaListaBean implements Serializable {
         return tarefaSelecionada;
     }
 
-    public Long getIdParaBloquear() {
-        return idParaBloquear;
+    public Tarefa getTarefaParaBloquear() {
+        return tarefaParaBloquear;
     }
 
     public String getMotivoBloqueio() {

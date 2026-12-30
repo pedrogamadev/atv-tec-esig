@@ -68,6 +68,7 @@
                             <f:selectItems value="#{tarefaCadastroBean.outrasTarefas}" var="t"
                                            itemLabel="#{t.id} - #{t.titulo}" itemValue="#{t.id}"/>
                         </p:selectOneMenu>
+                        <span class="dica">Opcional. A tarefa fica bloqueada até a outra ser concluída.</span>
                         <p:message for="dependeDe"/>
                     </div>
                 </div>
