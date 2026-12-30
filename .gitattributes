@@ -1,0 +1,3 @@
+# O mvnw precisa de LF para rodar no Linux e o mvnw.cmd de CRLF para rodar no Windows
+mvnw text eol=lf
+*.cmd text eol=crlf
