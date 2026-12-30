@@ -77,6 +77,7 @@
                             <div>
                                 <p:tag value="Bloqueada" severity="warning" rendered="#{tarefa.bloqueada}"/>
                             </div>
+                            <h:outputText value="Depende da tarefa #{tarefa.dependeDe.id}" rendered="#{tarefa.esperandoOutra}"/>
                         </div>
                     </p:column>
                     <p:column headerText="Ações" width="250">
@@ -141,7 +142,14 @@
                                       rendered="#{tarefaListaBean.atrasada(tarefaListaBean.tarefaSelecionada)}"/>
                         <p:tag value="Bloqueada" severity="warning" rendered="#{tarefaListaBean.tarefaSelecionada.bloqueada}"/>
                     </dd>
-                    <h:panelGroup rendered="#{tarefaListaBean.tarefaSelecionada.bloqueada}">
+                    <h:panelGroup rendered="#{tarefaListaBean.tarefaSelecionada.dependeDe != null}">
+                        <dt>Depende de</dt>
+                        <dd>
+                            #{tarefaListaBean.tarefaSelecionada.dependeDe.id} - #{tarefaListaBean.tarefaSelecionada.dependeDe.titulo}
+                            (#{tarefaListaBean.tarefaSelecionada.dependeDe.situacao.descricao})
+                        </dd>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{tarefaListaBean.tarefaSelecionada.motivoBloqueio != null}">
                         <dt>Motivo do bloqueio</dt>
                         <dd class="descricao">#{tarefaListaBean.tarefaSelecionada.motivoBloqueio}</dd>
                     </h:panelGroup>
@@ -153,8 +161,20 @@
                   visible="#{tarefaListaBean.idParaBloquear != null}"
                   modal="true" closeOnEscape="true" width="500" responsive="true" fitViewport="true">
             <h:form id="formBloqueio">
+                <p>Escolha a tarefa que precisa terminar antes, escreva um motivo ou use os dois.</p>
+                <div class="linha">
+                    <div class="campo">
+                        <p:outputLabel for="dependeDe" value="Depende de:"/>
+                        <p:selectOneMenu id="dependeDe" value="#{tarefaListaBean.dependeDeId}" autoWidth="false">
+                            <f:selectItem itemLabel="Nenhuma tarefa" itemValue=""/>
+                            <f:selectItems value="#{tarefaListaBean.outrasTarefas}" var="t"
+                                           itemLabel="#{t.id} - #{t.titulo}" itemValue="#{t.id}"/>
+                        </p:selectOneMenu>
+                        <p:message for="dependeDe"/>
+                    </div>
+                </div>
                 <div class="campo">
-                    <p:outputLabel for="motivo" indicateRequired="true" value="Motivo:"/>
+                    <p:outputLabel for="motivo" value="Motivo:"/>
                     <p:inputTextarea id="motivo" value="#{tarefaListaBean.motivoBloqueio}" rows="4" maxlength="500"
                                      autoResize="false"/>
                     <p:message for="motivo"/>

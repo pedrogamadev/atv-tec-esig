@@ -1,6 +1,7 @@
 package br.com.pedrogama.tarefas.repository;
 
 import br.com.pedrogama.tarefas.config.JpaConfig;
+import br.com.pedrogama.tarefas.model.Situacao;
 import br.com.pedrogama.tarefas.model.Tarefa;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -18,7 +19,9 @@ public class TarefaRepository {
 
     public List<Tarefa> listar(FiltroTarefa filtro) {
         // O "join fetch" traz o responsável na mesma consulta, sem uma busca extra por linha.
-        StringBuilder jpql = new StringBuilder("select t from Tarefa t join fetch t.responsavel where 1 = 1");
+        // Na dependência é "left join", porque nem toda tarefa depende de outra.
+        StringBuilder jpql = new StringBuilder("select t from Tarefa t join fetch t.responsavel")
+                .append(" left join fetch t.dependeDe where 1 = 1");
         Map<String, Object> parametros = new HashMap<>();
 
         if (filtro.getNumero() != null) {
@@ -50,10 +53,20 @@ public class TarefaRepository {
 
     public Optional<Tarefa> buscarPorId(Long id) {
         return jpaConfig.executarEmTransacao(em -> em
-                .createQuery("select t from Tarefa t join fetch t.responsavel where t.id = :id", Tarefa.class)
+                .createQuery("select t from Tarefa t join fetch t.responsavel left join fetch t.dependeDe"
+                        + " where t.id = :id", Tarefa.class)
                 .setParameter("id", id)
                 .getResultStream()
                 .findFirst());
+    }
+
+    public boolean temTarefaEsperando(Long id) {
+        return jpaConfig.executarEmTransacao(em -> em
+                .createQuery("select count(t) from Tarefa t where t.dependeDe.id = :id and t.situacao = :situacao",
+                        Long.class)
+                .setParameter("id", id)
+                .setParameter("situacao", Situacao.EM_ANDAMENTO)
+                .getSingleResult()) > 0;
     }
 
     // O merge insere quando a tarefa não tem id e atualiza quando tem.

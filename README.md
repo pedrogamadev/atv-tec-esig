@@ -13,7 +13,7 @@ Projeto feito para a atividade técnica de Estágio Pessoa Desenvolvedora Java d
 | a) Aplicação Java Web com JSF | Feito | Telas em Jakarta Faces 4.0 com PrimeFaces |
 | b) Dados no PostgreSQL | Feito | As tabelas são criadas sozinhas na primeira execução |
 | c) JPA | Feito | Hibernate 6 |
-| d) Testes de unidade | Feito | 19 testes das regras de negócio, com JUnit 5 e Mockito |
+| d) Testes de unidade | Feito | 27 testes das regras de negócio, com JUnit 5 e Mockito |
 | e) Publicação em nuvem | Preparado, falta publicar | Dockerfile pronto e conexão com o banco por variáveis de ambiente |
 | f) Outros diferenciais | Feito | Veja a lista abaixo |
 
@@ -22,7 +22,8 @@ Diferenciais incluídos:
 - tarefa atrasada aparece destacada na lista, com o texto "Atrasada" além da cor;
 - etiqueta colorida para a prioridade;
 - janela com os detalhes da tarefa, aberta ao clicar no título;
-- bloqueio de tarefa, com o motivo;
+- dependência entre tarefas: uma só pode ser concluída depois da outra;
+- bloqueio de tarefa por um motivo escrito;
 - telas que se adaptam ao celular;
 - página de erro amigável, inclusive quando a sessão expira;
 - Docker Compose, para subir a aplicação e o banco com um comando.
@@ -33,7 +34,10 @@ Diferenciais incluídos:
 - A lista abre mostrando as tarefas em andamento, das que vencem antes para as que vencem depois.
 - Não dá para criar uma tarefa com prazo que já passou. Uma tarefa atrasada ainda pode ser editada, desde que o prazo continue o mesmo ou mude para uma data válida.
 - Clicar no título mostra todos os dados da tarefa, inclusive a descrição.
-- Uma tarefa em andamento pode ser **bloqueada**, por exemplo quando depende de outra pessoa. O motivo é obrigatório e aparece nos detalhes. Enquanto estiver bloqueada, ela pode ser editada e excluída, mas não concluída. Ao desbloquear, o motivo é apagado.
+- Uma tarefa pode **depender de outra**. A escolha é feita no cadastro, na edição ou no botão "Bloquear". Enquanto a outra não termina, a tarefa fica bloqueada. Quando a outra é concluída, ela se libera sozinha.
+- Também dá para bloquear uma tarefa em andamento por um motivo escrito, por exemplo quando falta a resposta de um cliente.
+- Uma tarefa bloqueada pode ser editada e excluída, mas não concluída. "Desbloquear" apaga o motivo e a dependência.
+- Duas tarefas não podem ficar esperando uma pela outra, e não dá para excluir uma tarefa em andamento que outra está esperando.
 - O bloqueio não muda a situação: a tarefa continua "Em andamento" e ainda pode aparecer como atrasada.
 - O número da tarefa é gerado pelo banco.
 - Os responsáveis ficam em uma tabela própria, que já vem com quatro nomes fictícios. O enunciado não pedia uma tela para cadastrá-los.

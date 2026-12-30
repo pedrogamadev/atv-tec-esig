@@ -28,6 +28,8 @@ public class TarefaListaBean implements Serializable {
     private Tarefa tarefaSelecionada;
     private Long idParaBloquear;
     private String motivoBloqueio;
+    private Long dependeDeId;
+    private List<Tarefa> outrasTarefas;
 
     @PostConstruct
     public void iniciar() {
@@ -53,11 +55,13 @@ public class TarefaListaBean implements Serializable {
     public void abrirBloqueio(Long id) {
         idParaBloquear = id;
         motivoBloqueio = null;
+        dependeDeId = null;
+        outrasTarefas = tarefaService.listarOutrasEmAndamento(id);
     }
 
     public void bloquear() {
         try {
-            tarefaService.bloquear(idParaBloquear, motivoBloqueio);
+            tarefaService.bloquear(idParaBloquear, motivoBloqueio, dependeDeId);
             // A janela fica aberta enquanto houver um id. Com erro ele continua aqui, e ela não fecha.
             idParaBloquear = null;
             mostrarSucesso("Tarefa bloqueada com sucesso.");
@@ -125,6 +129,18 @@ public class TarefaListaBean implements Serializable {
 
     public void setMotivoBloqueio(String motivoBloqueio) {
         this.motivoBloqueio = motivoBloqueio;
+    }
+
+    public Long getDependeDeId() {
+        return dependeDeId;
+    }
+
+    public void setDependeDeId(Long dependeDeId) {
+        this.dependeDeId = dependeDeId;
+    }
+
+    public List<Tarefa> getOutrasTarefas() {
+        return outrasTarefas;
     }
 
     public List<Responsavel> getResponsaveis() {

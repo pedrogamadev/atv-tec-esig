@@ -52,8 +52,16 @@ public class Tarefa implements Serializable {
     @Column(name = "motivo_bloqueio")
     private String motivoBloqueio;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "depende_de_id")
+    private Tarefa dependeDe;
+
     public boolean isBloqueada() {
-        return motivoBloqueio != null;
+        return motivoBloqueio != null || isEsperandoOutra();
+    }
+
+    public boolean isEsperandoOutra() {
+        return dependeDe != null && dependeDe.getSituacao() != Situacao.CONCLUIDA;
     }
 
     public Long getId() {
@@ -118,5 +126,13 @@ public class Tarefa implements Serializable {
 
     public void setMotivoBloqueio(String motivoBloqueio) {
         this.motivoBloqueio = motivoBloqueio;
+    }
+
+    public Tarefa getDependeDe() {
+        return dependeDe;
+    }
+
+    public void setDependeDe(Tarefa dependeDe) {
+        this.dependeDe = dependeDe;
     }
 }

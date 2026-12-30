@@ -26,6 +26,8 @@ public class TarefaCadastroBean implements Serializable {
     private String numero;
     private Tarefa tarefa = new Tarefa();
     private List<Responsavel> responsaveis;
+    private List<Tarefa> outrasTarefas;
+    private Long dependeDeId;
 
     @NotNull(message = "Selecione o responsável.")
     private Long responsavelId;
@@ -33,6 +35,7 @@ public class TarefaCadastroBean implements Serializable {
     @PostConstruct
     public void iniciar() {
         responsaveis = tarefaService.listarResponsaveis();
+        outrasTarefas = tarefaService.listarOutrasEmAndamento(null);
     }
 
     public void carregar() {
@@ -42,6 +45,14 @@ public class TarefaCadastroBean implements Serializable {
         try {
             tarefa = tarefaService.buscar(Long.valueOf(numero));
             responsavelId = tarefa.getResponsavel().getId();
+            outrasTarefas = tarefaService.listarOutrasEmAndamento(tarefa.getId());
+            if (tarefa.getDependeDe() != null) {
+                dependeDeId = tarefa.getDependeDe().getId();
+                // Uma já concluída não vem na lista. Sem ela no campo, salvar apagaria a ligação.
+                if (!tarefa.isEsperandoOutra()) {
+                    outrasTarefas.add(tarefa.getDependeDe());
+                }
+            }
         } catch (NumberFormatException | RegraNegocioException e) {
             tarefa = null;
             mostrarErro("Tarefa não encontrada.");
@@ -52,10 +63,10 @@ public class TarefaCadastroBean implements Serializable {
         String mensagemSucesso;
         try {
             if (isEdicao()) {
-                tarefaService.atualizar(tarefa, responsavelId);
+                tarefaService.atualizar(tarefa, responsavelId, dependeDeId);
                 mensagemSucesso = "Tarefa atualizada com sucesso.";
             } else {
-                tarefaService.criar(tarefa, responsavelId);
+                tarefaService.criar(tarefa, responsavelId, dependeDeId);
                 mensagemSucesso = "Tarefa cadastrada com sucesso.";
             }
         } catch (RegraNegocioException e) {
@@ -97,6 +108,18 @@ public class TarefaCadastroBean implements Serializable {
 
     public void setResponsavelId(Long responsavelId) {
         this.responsavelId = responsavelId;
+    }
+
+    public Long getDependeDeId() {
+        return dependeDeId;
+    }
+
+    public void setDependeDeId(Long dependeDeId) {
+        this.dependeDeId = dependeDeId;
+    }
+
+    public List<Tarefa> getOutrasTarefas() {
+        return outrasTarefas;
     }
 
     public List<Responsavel> getResponsaveis() {

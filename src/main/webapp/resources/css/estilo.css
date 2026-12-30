@@ -35,6 +35,8 @@ body {
     flex: 1 1 220px;
     flex-direction: column;
     gap: 0.25rem;
+    /* sem isto, uma opção de texto longo esticaria o campo para fora da tela */
+    min-width: 0;
 }
 
 .campo-curto {
@@ -112,7 +114,20 @@ body {
     white-space: pre-line;
 }
 
-/* a largura fixa da janela passaria da tela no celular */
-.ui-dialog {
+/* a largura fixa da janela passaria da tela no celular, e uma opção de texto longo também */
+.ui-dialog,
+.ui-selectonemenu-panel {
     max-width: 95vw;
+}
+
+.ui-selectonemenu-panel .ui-selectonemenu-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+/* texto longo termina em "..." antes da seta do campo */
+.ui-selectonemenu .ui-selectonemenu-label {
+    box-sizing: border-box;
+    padding-right: 2.5rem;
+    text-overflow: ellipsis;
 }
