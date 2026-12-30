@@ -21,3 +21,44 @@ body {
     margin: 1.5rem auto;
     padding: 0 1rem;
 }
+
+.linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.campo {
+    display: flex;
+    flex: 1 1 220px;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.campo-curto {
+    flex: 0 1 220px;
+}
+
+/* a mensagem de erro vazia ocuparia espaço embaixo do campo */
+.ui-message:empty {
+    display: none;
+}
+
+.acoes {
+    margin: 1.5rem 0 1rem;
+}
+
+.direita {
+    text-align: right;
+}
+
+.centro {
+    text-align: center;
+}
+
+.ui-datatable-data a {
+    color: #2196f3;
+    text-decoration: none;
+}

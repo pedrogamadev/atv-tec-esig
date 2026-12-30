@@ -10,6 +10,11 @@
         <param-name>jakarta.faces.PROJECT_STAGE</param-name>
         <param-value>Production</param-value>
     </context-param>
+    <context-param>
+        <!-- O padrão são 7 dias de cache, e o navegador continuaria usando o CSS antigo depois de uma mudança -->
+        <param-name>com.sun.faces.defaultResourceMaxAge</param-name>
+        <param-value>0</param-value>
+    </context-param>
 
     <servlet>
         <servlet-name>Faces Servlet</servlet-name>

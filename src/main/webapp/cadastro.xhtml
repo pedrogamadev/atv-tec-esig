@@ -1,0 +1,73 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="http://primefaces.org/ui"
+                template="/WEB-INF/template.xhtml">
+
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:viewParam name="id" value="#{tarefaCadastroBean.numero}"/>
+            <f:viewAction action="#{tarefaCadastroBean.carregar}"/>
+        </f:metadata>
+    </ui:define>
+
+    <ui:define name="titulo">#{tarefaCadastroBean.edicao ? 'Editar Tarefa' : 'Cadastrar Tarefa'}</ui:define>
+
+    <ui:define name="conteudo">
+        <h:form id="form" rendered="#{tarefaCadastroBean.tarefa != null}">
+            <p:panel header="#{tarefaCadastroBean.edicao ? 'Editar Tarefa' : 'Cadastrar Tarefa'}">
+                <div class="linha">
+                    <div class="campo">
+                        <p:outputLabel for="titulo" indicateRequired="true" value="Título:"/>
+                        <p:inputText id="titulo" value="#{tarefaCadastroBean.tarefa.titulo}" maxlength="150"/>
+                        <p:message for="titulo"/>
+                    </div>
+                </div>
+                <div class="linha">
+                    <div class="campo">
+                        <p:outputLabel for="descricao" value="Descrição:"/>
+                        <p:inputTextarea id="descricao" value="#{tarefaCadastroBean.tarefa.descricao}"
+                                         rows="4" maxlength="2000"/>
+                        <p:message for="descricao"/>
+                    </div>
+                </div>
+                <div class="linha">
+                    <div class="campo">
+                        <p:outputLabel for="responsavel" indicateRequired="true" value="Responsável:"/>
+                        <p:selectOneMenu id="responsavel" value="#{tarefaCadastroBean.responsavelId}">
+                            <f:selectItem itemLabel="Selecione" itemValue=""/>
+                            <f:selectItems value="#{tarefaCadastroBean.responsaveis}" var="r"
+                                           itemLabel="#{r.nome}" itemValue="#{r.id}"/>
+                        </p:selectOneMenu>
+                        <p:message for="responsavel"/>
+                    </div>
+                    <div class="campo">
+                        <p:outputLabel for="prioridade" indicateRequired="true" value="Prioridade:"/>
+                        <p:selectOneMenu id="prioridade" value="#{tarefaCadastroBean.tarefa.prioridade}">
+                            <f:selectItem itemLabel="Selecione" itemValue=""/>
+                            <f:selectItems value="#{tarefaCadastroBean.prioridades}" var="prioridade"
+                                           itemLabel="#{prioridade.descricao}" itemValue="#{prioridade}"/>
+                        </p:selectOneMenu>
+                        <p:message for="prioridade"/>
+                    </div>
+                </div>
+                <div class="linha">
+                    <div class="campo">
+                        <p:outputLabel for="deadline" indicateRequired="true" value="Deadline:"/>
+                        <p:datePicker id="deadline" value="#{tarefaCadastroBean.tarefa.deadline}"
+                                      pattern="dd/MM/yyyy" resolverStyle="strict" showIcon="true"
+                                      converterMessage="Informe uma data válida no formato dd/mm/aaaa."/>
+                        <p:message for="deadline"/>
+                    </div>
+                </div>
+                <div class="acoes centro">
+                    <p:commandButton id="salvar" value="#{tarefaCadastroBean.edicao ? 'Salvar' : 'Cadastrar'}"
+                                     action="#{tarefaCadastroBean.salvar}" update="@form :mensagens"/>
+                </div>
+            </p:panel>
+        </h:form>
+
+        <p><h:link outcome="index" value="Voltar para a listagem"/></p>
+    </ui:define>
+</ui:composition>

@@ -1,20 +1,26 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:f="jakarta.faces.core"
       xmlns:h="jakarta.faces.html"
       xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="http://primefaces.org/ui"
       lang="pt-BR">
-<h:head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1"/>
-    <title><ui:insert name="titulo">Gerenciador de Tarefas</ui:insert></title>
-    <h:outputStylesheet library="css" name="estilo.css"/>
-</h:head>
-<h:body>
-    <header class="cabecalho">
-        <h:link outcome="/index" value="Gerenciador de Tarefas" styleClass="cabecalho-titulo"/>
-    </header>
-    <main class="conteudo">
-        <ui:insert name="conteudo"/>
-    </main>
-</h:body>
+<f:view locale="pt_BR">
+    <ui:insert name="metadata"/>
+    <h:head>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1"/>
+        <title><ui:insert name="titulo">Gerenciador de Tarefas</ui:insert></title>
+        <h:outputStylesheet name="css/estilo.css"/>
+    </h:head>
+    <h:body>
+        <header class="cabecalho">
+            <h:link outcome="/index" value="Gerenciador de Tarefas" styleClass="cabecalho-titulo"/>
+        </header>
+        <main class="conteudo">
+            <p:messages id="mensagens" globalOnly="true" showDetail="false" closable="true"/>
+            <ui:insert name="conteudo"/>
+        </main>
+    </h:body>
+</f:view>
 </html>

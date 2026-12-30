@@ -1,4 +1,6 @@
 <ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html"
                 xmlns:ui="jakarta.faces.facelets"
                 xmlns:p="http://primefaces.org/ui"
                 template="/WEB-INF/template.xhtml">
@@ -6,8 +8,84 @@
     <ui:define name="titulo">Listagem de Tarefas</ui:define>
 
     <ui:define name="conteudo">
-        <p:panel header="Listagem de Tarefas">
-            <p>As tarefas serão exibidas aqui.</p>
-        </p:panel>
+        <h:form id="form">
+            <p:panel header="Listagem de Tarefas">
+                <div class="linha">
+                    <div class="campo campo-curto">
+                        <p:outputLabel for="numero" value="Número:"/>
+                        <p:inputText id="numero" value="#{tarefaListaBean.filtro.numero}"
+                                     converterMessage="Digite apenas números."/>
+                        <p:message id="erroNumero" for="numero"/>
+                    </div>
+                </div>
+                <div class="linha">
+                    <div class="campo">
+                        <p:outputLabel for="texto" value="Título/Descrição:"/>
+                        <p:inputText id="texto" value="#{tarefaListaBean.filtro.texto}"/>
+                    </div>
+                </div>
+                <div class="linha">
+                    <div class="campo">
+                        <p:outputLabel for="responsavel" value="Responsável:"/>
+                        <p:selectOneMenu id="responsavel" value="#{tarefaListaBean.filtro.responsavelId}">
+                            <f:selectItem itemLabel="Todos" itemValue=""/>
+                            <f:selectItems value="#{tarefaListaBean.responsaveis}" var="r"
+                                           itemLabel="#{r.nome}" itemValue="#{r.id}"/>
+                        </p:selectOneMenu>
+                    </div>
+                    <div class="campo">
+                        <p:outputLabel for="situacao" value="Situação:"/>
+                        <p:selectOneMenu id="situacao" value="#{tarefaListaBean.filtro.situacao}">
+                            <f:selectItems value="#{tarefaListaBean.situacoes}" var="s"
+                                           itemLabel="#{s.descricao}" itemValue="#{s}"/>
+                            <f:selectItem itemLabel="Todas" itemValue=""/>
+                        </p:selectOneMenu>
+                    </div>
+                    <p:commandButton id="buscar" value="Buscar Tarefas" action="#{tarefaListaBean.buscar}"
+                                     actionListener="#{tabela.setFirst(0)}"
+                                     update="tabela erroNumero :mensagens"/>
+                </div>
+
+                <div class="acoes direita">
+                    <p:button value="Nova Tarefa" outcome="cadastro" icon="pi pi-plus"/>
+                </div>
+
+                <p:dataTable id="tabela" binding="#{tabela}" value="#{tarefaListaBean.tarefas}" var="tarefa" rowKey="#{tarefa.id}"
+                             paginator="true" rows="10" paginatorPosition="bottom" paginatorAlwaysVisible="false"
+                             emptyMessage="Nenhuma tarefa encontrada.">
+                    <p:column headerText="Número" width="80">#{tarefa.id}</p:column>
+                    <p:column headerText="Título">#{tarefa.titulo}</p:column>
+                    <p:column headerText="Responsável">#{tarefa.responsavel.nome}</p:column>
+                    <p:column headerText="Prioridade" width="100">#{tarefa.prioridade.descricao}</p:column>
+                    <p:column headerText="Deadline" width="110">
+                        <h:outputText value="#{tarefa.deadline}">
+                            <f:convertDateTime type="localDate" pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Situação" width="130">#{tarefa.situacao.descricao}</p:column>
+                    <p:column headerText="Ações" width="200">
+                        <h:link outcome="cadastro" value="Editar">
+                            <f:param name="id" value="#{tarefa.id}"/>
+                        </h:link>
+                        |
+                        <p:commandLink id="excluir" value="Excluir" action="#{tarefaListaBean.excluir(tarefa.id)}"
+                                       process="@this" update=":form:tabela :mensagens">
+                            <p:confirm header="Excluir tarefa" icon="pi pi-exclamation-triangle"
+                                       message="Deseja excluir a tarefa #{tarefa.id}?"/>
+                        </p:commandLink>
+                        <h:panelGroup rendered="#{tarefa.situacao == 'EM_ANDAMENTO'}">
+                            |
+                            <p:commandLink id="concluir" value="Concluir" action="#{tarefaListaBean.concluir(tarefa.id)}"
+                                           process="@this" update=":form:tabela :mensagens"/>
+                        </h:panelGroup>
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+
+            <p:confirmDialog global="true">
+                <p:commandButton value="Não" type="button" styleClass="ui-confirmdialog-no ui-button-flat"/>
+                <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes"/>
+            </p:confirmDialog>
+        </h:form>
     </ui:define>
 </ui:composition>

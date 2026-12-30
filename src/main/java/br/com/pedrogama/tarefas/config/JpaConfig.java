@@ -8,6 +8,7 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.persistence.Persistence;
 import java.util.Map;
+import java.util.function.Function;
 import org.flywaydb.core.Flyway;
 
 @ApplicationScoped
@@ -34,8 +35,22 @@ public class JpaConfig {
                 "jakarta.persistence.jdbc.password", senha));
     }
 
-    public EntityManager criarEntityManager() {
-        return entityManagerFactory.createEntityManager();
+    // O Tomcat não gerencia transações, então abrir, confirmar, desfazer e fechar fica só aqui.
+    public <T> T executarEmTransacao(Function<EntityManager, T> operacao) {
+        EntityManager em = entityManagerFactory.createEntityManager();
+        try {
+            em.getTransaction().begin();
+            T resultado = operacao.apply(em);
+            em.getTransaction().commit();
+            return resultado;
+        } catch (RuntimeException e) {
+            if (em.getTransaction().isActive()) {
+                em.getTransaction().rollback();
+            }
+            throw e;
+        } finally {
+            em.close();
+        }
     }
 
     @PreDestroy
