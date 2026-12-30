@@ -52,12 +52,12 @@
 
                 <p:dataTable id="tabela" binding="#{tabela}" value="#{tarefaListaBean.tarefas}" var="tarefa" rowKey="#{tarefa.id}"
                              paginator="true" rows="10" paginatorPosition="bottom" paginatorAlwaysVisible="false"
-                             emptyMessage="Nenhuma tarefa encontrada." reflow="true"
+                             emptyMessage="Nenhuma tarefa encontrada." reflow="true" size="small"
                              rowStyleClass="#{tarefaListaBean.atrasada(tarefa) ? 'atrasada' : null}">
                     <p:column headerText="Número" width="70">#{tarefa.id}</p:column>
-                    <p:column headerText="Título" width="190">
+                    <p:column headerText="Título" width="160">
                         <p:commandLink id="titulo" value="#{tarefa.titulo}" action="#{tarefaListaBean.abrirDetalhes(tarefa.id)}"
-                                       process="@this" update=":form:tabela :mensagens :detalhes"/>
+                                       process="@this" update=":form:tabela :mensagens :detalhes" styleClass="titulo"/>
                     </p:column>
                     <p:column headerText="Responsável" width="120">#{tarefa.responsavel.nome}</p:column>
                     <p:column headerText="Prioridade" width="85">

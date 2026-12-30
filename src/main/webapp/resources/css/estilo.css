@@ -63,16 +63,21 @@ body {
     text-decoration: none;
 }
 
+/* as colunas encolhem com a janela, para as ações não ficarem escondidas */
+.ui-datatable .ui-datatable-tablewrapper table {
+    table-layout: auto;
+}
+
 /* um título longo sem espaços não pode esticar a tabela */
-.ui-datatable-data td {
-    overflow-wrap: break-word;
+.titulo {
+    overflow-wrap: anywhere;
 }
 
 .ui-datatable .ui-datatable-data tr.atrasada {
     background: #fdecea;
 }
 
-/* em tela média a tabela rola para o lado; em tela pequena o reflow empilha as colunas */
+/* se ainda não couber, a tabela rola para o lado; em tela pequena o reflow empilha as colunas */
 .ui-datatable-tablewrapper {
     overflow-x: auto;
 }
