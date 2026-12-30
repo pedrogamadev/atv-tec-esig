@@ -17,7 +17,7 @@ body {
 }
 
 .conteudo {
-    max-width: 1100px;
+    max-width: 1200px;
     margin: 1.5rem auto;
     padding: 0 1rem;
 }
@@ -61,4 +61,33 @@ body {
 .ui-datatable-data a {
     color: #2196f3;
     text-decoration: none;
+}
+
+/* um título longo sem espaços não pode esticar a tabela */
+.ui-datatable-data td {
+    overflow-wrap: break-word;
+}
+
+.ui-datatable .ui-datatable-data tr.atrasada {
+    background: #fdecea;
+}
+
+/* em tela média a tabela rola para o lado; em tela pequena o reflow empilha as colunas */
+.ui-datatable-tablewrapper {
+    overflow-x: auto;
+}
+
+.ui-datatable-data .ui-column-title {
+    white-space: nowrap;
+}
+
+.situacao {
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.texto-atrasada {
+    display: block;
+    color: #b71c1c;
+    font-weight: 600;
 }

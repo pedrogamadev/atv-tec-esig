@@ -1,0 +1,169 @@
+package br.com.pedrogama.tarefas.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import br.com.pedrogama.tarefas.model.Prioridade;
+import br.com.pedrogama.tarefas.model.Responsavel;
+import br.com.pedrogama.tarefas.model.Situacao;
+import br.com.pedrogama.tarefas.model.Tarefa;
+import br.com.pedrogama.tarefas.repository.ResponsavelRepository;
+import br.com.pedrogama.tarefas.repository.TarefaRepository;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+@ExtendWith(MockitoExtension.class)
+class TarefaServiceTest {
+
+    private static final Long ID = 1L;
+    private static final Long RESPONSAVEL_ID = 2L;
+
+    private final LocalDate hoje = LocalDate.now(ZoneId.of("America/Fortaleza"));
+    private final LocalDate ontem = hoje.minusDays(1);
+
+    @Mock
+    private TarefaRepository tarefaRepository;
+
+    @Mock
+    private ResponsavelRepository responsavelRepository;
+
+    private TarefaService service;
+
+    @BeforeEach
+    void preparar() {
+        service = new TarefaService(tarefaRepository, responsavelRepository);
+    }
+
+    @Test
+    void criaTarefaEmAndamento() {
+        Tarefa tarefa = novaTarefa(hoje.plusDays(5));
+        responsavelExiste();
+
+        service.criar(tarefa, RESPONSAVEL_ID);
+
+        assertEquals(Situacao.EM_ANDAMENTO, tarefa.getSituacao());
+        verify(tarefaRepository).salvar(tarefa);
+    }
+
+    @Test
+    void naoCriaComDeadlinePassado() {
+        Tarefa tarefa = novaTarefa(ontem);
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> service.criar(tarefa, RESPONSAVEL_ID));
+
+        assertEquals("O deadline não pode ser anterior à data de hoje.", erro.getMessage());
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
+    @Test
+    void criaComDeadlineHoje() {
+        Tarefa tarefa = novaTarefa(hoje);
+        responsavelExiste();
+
+        service.criar(tarefa, RESPONSAVEL_ID);
+
+        verify(tarefaRepository).salvar(tarefa);
+    }
+
+    @Test
+    void editaMantendoDeadlinePassado() {
+        tarefaNoBanco(ontem, Situacao.EM_ANDAMENTO);
+        responsavelExiste();
+        Tarefa editada = tarefaExistente(ontem, Situacao.EM_ANDAMENTO);
+        editada.setTitulo("Novo título");
+
+        service.atualizar(editada, RESPONSAVEL_ID);
+
+        verify(tarefaRepository).salvar(editada);
+    }
+
+    @Test
+    void naoEditaTrocandoParaDeadlinePassado() {
+        tarefaNoBanco(hoje.plusDays(5), Situacao.EM_ANDAMENTO);
+        Tarefa editada = tarefaExistente(ontem, Situacao.EM_ANDAMENTO);
+
+        RegraNegocioException erro = assertThrows(RegraNegocioException.class,
+                () -> service.atualizar(editada, RESPONSAVEL_ID));
+
+        assertEquals("O deadline não pode ser anterior à data de hoje.", erro.getMessage());
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
+    @Test
+    void concluiTarefa() {
+        Tarefa tarefa = tarefaNoBanco(hoje, Situacao.EM_ANDAMENTO);
+
+        service.concluir(ID);
+
+        assertEquals(Situacao.CONCLUIDA, tarefa.getSituacao());
+        verify(tarefaRepository).salvar(tarefa);
+    }
+
+    @Test
+    void naoConcluiDuasVezes() {
+        tarefaNoBanco(hoje, Situacao.CONCLUIDA);
+
+        assertThrows(RegraNegocioException.class, () -> service.concluir(ID));
+
+        verify(tarefaRepository, never()).salvar(any());
+    }
+
+    @Test
+    void recusaOperacaoComTarefaInexistente() {
+        when(tarefaRepository.buscarPorId(ID)).thenReturn(Optional.empty());
+        Tarefa tarefa = tarefaExistente(hoje, Situacao.EM_ANDAMENTO);
+
+        assertThrows(RegraNegocioException.class, () -> service.buscar(ID));
+        assertThrows(RegraNegocioException.class, () -> service.atualizar(tarefa, RESPONSAVEL_ID));
+        assertThrows(RegraNegocioException.class, () -> service.concluir(ID));
+        assertThrows(RegraNegocioException.class, () -> service.excluir(ID));
+
+        verify(tarefaRepository, never()).salvar(any());
+        verify(tarefaRepository, never()).excluir(any());
+    }
+
+    @Test
+    void atrasadaSomenteEmAndamentoEComDeadlinePassado() {
+        assertTrue(service.estaAtrasada(tarefaExistente(ontem, Situacao.EM_ANDAMENTO)));
+        assertFalse(service.estaAtrasada(tarefaExistente(hoje, Situacao.EM_ANDAMENTO)));
+        assertFalse(service.estaAtrasada(tarefaExistente(ontem, Situacao.CONCLUIDA)));
+    }
+
+    private Tarefa novaTarefa(LocalDate deadline) {
+        Tarefa tarefa = new Tarefa();
+        tarefa.setTitulo("Estudar JSF");
+        tarefa.setPrioridade(Prioridade.MEDIA);
+        tarefa.setDeadline(deadline);
+        return tarefa;
+    }
+
+    private Tarefa tarefaExistente(LocalDate deadline, Situacao situacao) {
+        Tarefa tarefa = novaTarefa(deadline);
+        tarefa.setId(ID);
+        tarefa.setSituacao(situacao);
+        return tarefa;
+    }
+
+    private Tarefa tarefaNoBanco(LocalDate deadline, Situacao situacao) {
+        Tarefa tarefa = tarefaExistente(deadline, situacao);
+        when(tarefaRepository.buscarPorId(ID)).thenReturn(Optional.of(tarefa));
+        return tarefa;
+    }
+
+    private void responsavelExiste() {
+        when(responsavelRepository.buscarPorId(RESPONSAVEL_ID)).thenReturn(Optional.of(new Responsavel()));
+    }
+}

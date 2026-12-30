@@ -56,6 +56,10 @@ public class TarefaListaBean implements Serializable {
         buscar();
     }
 
+    public boolean atrasada(Tarefa tarefa) {
+        return tarefaService.estaAtrasada(tarefa);
+    }
+
     public FiltroTarefa getFiltro() {
         return filtro;
     }

@@ -77,14 +77,22 @@ public class TarefaService {
         tarefaRepository.excluir(id);
     }
 
+    public boolean estaAtrasada(Tarefa tarefa) {
+        return tarefa.getSituacao() == Situacao.EM_ANDAMENTO && jaPassou(tarefa.getDeadline());
+    }
+
     private Responsavel buscarResponsavel(Long id) {
         return responsavelRepository.buscarPorId(id)
                 .orElseThrow(() -> new RegraNegocioException("Responsável não encontrado."));
     }
 
     private void validarDeadline(LocalDate deadline) {
-        if (deadline.isBefore(LocalDate.now(FUSO))) {
+        if (jaPassou(deadline)) {
             throw new RegraNegocioException("O deadline não pode ser anterior à data de hoje.");
         }
+    }
+
+    private boolean jaPassou(LocalDate data) {
+        return data.isBefore(LocalDate.now(FUSO));
     }
 }

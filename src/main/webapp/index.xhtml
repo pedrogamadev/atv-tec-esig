@@ -52,18 +52,28 @@
 
                 <p:dataTable id="tabela" binding="#{tabela}" value="#{tarefaListaBean.tarefas}" var="tarefa" rowKey="#{tarefa.id}"
                              paginator="true" rows="10" paginatorPosition="bottom" paginatorAlwaysVisible="false"
-                             emptyMessage="Nenhuma tarefa encontrada.">
-                    <p:column headerText="Número" width="80">#{tarefa.id}</p:column>
-                    <p:column headerText="Título">#{tarefa.titulo}</p:column>
-                    <p:column headerText="Responsável">#{tarefa.responsavel.nome}</p:column>
-                    <p:column headerText="Prioridade" width="100">#{tarefa.prioridade.descricao}</p:column>
-                    <p:column headerText="Deadline" width="110">
+                             emptyMessage="Nenhuma tarefa encontrada." reflow="true"
+                             rowStyleClass="#{tarefaListaBean.atrasada(tarefa) ? 'atrasada' : null}">
+                    <p:column headerText="Número" width="70">#{tarefa.id}</p:column>
+                    <p:column headerText="Título" width="220">#{tarefa.titulo}</p:column>
+                    <p:column headerText="Responsável" width="120">#{tarefa.responsavel.nome}</p:column>
+                    <p:column headerText="Prioridade" width="85">
+                        <p:tag value="#{tarefa.prioridade.descricao}"
+                               severity="#{tarefa.prioridade == 'ALTA' ? 'danger' : tarefa.prioridade == 'MEDIA' ? 'warning' : 'info'}"/>
+                    </p:column>
+                    <p:column headerText="Deadline" width="85">
                         <h:outputText value="#{tarefa.deadline}">
                             <f:convertDateTime type="localDate" pattern="dd/MM/yyyy"/>
                         </h:outputText>
                     </p:column>
-                    <p:column headerText="Situação" width="130">#{tarefa.situacao.descricao}</p:column>
-                    <p:column headerText="Ações" width="200">
+                    <p:column headerText="Situação" width="110">
+                        <div class="situacao">
+                            #{tarefa.situacao.descricao}
+                            <h:outputText value="Atrasada" styleClass="texto-atrasada"
+                                          rendered="#{tarefaListaBean.atrasada(tarefa)}"/>
+                        </div>
+                    </p:column>
+                    <p:column headerText="Ações" width="175">
                         <h:link outcome="cadastro" value="Editar">
                             <f:param name="id" value="#{tarefa.id}"/>
                         </h:link>
