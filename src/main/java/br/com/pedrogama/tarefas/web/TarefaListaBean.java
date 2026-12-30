@@ -25,6 +25,7 @@ public class TarefaListaBean implements Serializable {
     private final FiltroTarefa filtro = new FiltroTarefa();
     private List<Tarefa> tarefas;
     private List<Responsavel> responsaveis;
+    private Tarefa tarefaSelecionada;
 
     @PostConstruct
     public void iniciar() {
@@ -36,6 +37,17 @@ public class TarefaListaBean implements Serializable {
         tarefas = tarefaService.listar(filtro);
     }
 
+    public void abrirDetalhes(Long id) {
+        try {
+            tarefaSelecionada = tarefaService.buscar(id);
+        } catch (RegraNegocioException e) {
+            // Sem tarefa selecionada, a janela não abre.
+            tarefaSelecionada = null;
+            mostrarErro(e.getMessage());
+        }
+        buscar();
+    }
+
     public void concluir(Long id) {
         executar(() -> tarefaService.concluir(id), "Tarefa concluída com sucesso.");
     }
@@ -45,15 +57,18 @@ public class TarefaListaBean implements Serializable {
     }
 
     private void executar(Runnable acao, String mensagemSucesso) {
-        FacesMessage mensagem;
         try {
             acao.run();
-            mensagem = new FacesMessage(mensagemSucesso);
+            FacesContext.getCurrentInstance().addMessage(null, new FacesMessage(mensagemSucesso));
         } catch (RegraNegocioException e) {
-            mensagem = new FacesMessage(FacesMessage.SEVERITY_ERROR, e.getMessage(), null);
+            mostrarErro(e.getMessage());
         }
-        FacesContext.getCurrentInstance().addMessage(null, mensagem);
         buscar();
+    }
+
+    private void mostrarErro(String texto) {
+        FacesContext.getCurrentInstance()
+                .addMessage(null, new FacesMessage(FacesMessage.SEVERITY_ERROR, texto, null));
     }
 
     public boolean atrasada(Tarefa tarefa) {
@@ -66,6 +81,10 @@ public class TarefaListaBean implements Serializable {
 
     public List<Tarefa> getTarefas() {
         return tarefas;
+    }
+
+    public Tarefa getTarefaSelecionada() {
+        return tarefaSelecionada;
     }
 
     public List<Responsavel> getResponsaveis() {

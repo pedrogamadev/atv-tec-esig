@@ -55,7 +55,10 @@
                              emptyMessage="Nenhuma tarefa encontrada." reflow="true"
                              rowStyleClass="#{tarefaListaBean.atrasada(tarefa) ? 'atrasada' : null}">
                     <p:column headerText="Número" width="70">#{tarefa.id}</p:column>
-                    <p:column headerText="Título" width="220">#{tarefa.titulo}</p:column>
+                    <p:column headerText="Título" width="220">
+                        <p:commandLink id="titulo" value="#{tarefa.titulo}" action="#{tarefaListaBean.abrirDetalhes(tarefa.id)}"
+                                       process="@this" update=":form:tabela :mensagens :detalhes"/>
+                    </p:column>
                     <p:column headerText="Responsável" width="120">#{tarefa.responsavel.nome}</p:column>
                     <p:column headerText="Prioridade" width="85">
                         <p:tag value="#{tarefa.prioridade.descricao}"
@@ -97,5 +100,35 @@
                 <p:commandButton value="Sim" type="button" styleClass="ui-confirmdialog-yes"/>
             </p:confirmDialog>
         </h:form>
+
+        <p:dialog id="detalhes" header="Detalhes da tarefa" visible="#{tarefaListaBean.tarefaSelecionada != null}"
+                  modal="true" closeOnEscape="true" width="500" responsive="true" fitViewport="true">
+            <h:panelGroup rendered="#{tarefaListaBean.tarefaSelecionada != null}">
+                <dl class="detalhes">
+                    <dt>Número</dt>
+                    <dd>#{tarefaListaBean.tarefaSelecionada.id}</dd>
+                    <dt>Título</dt>
+                    <dd>#{tarefaListaBean.tarefaSelecionada.titulo}</dd>
+                    <dt>Descrição</dt>
+                    <dd class="descricao">#{empty tarefaListaBean.tarefaSelecionada.descricao.trim() ? 'Sem descrição.' : tarefaListaBean.tarefaSelecionada.descricao}</dd>
+                    <dt>Responsável</dt>
+                    <dd>#{tarefaListaBean.tarefaSelecionada.responsavel.nome}</dd>
+                    <dt>Prioridade</dt>
+                    <dd>#{tarefaListaBean.tarefaSelecionada.prioridade.descricao}</dd>
+                    <dt>Deadline</dt>
+                    <dd>
+                        <h:outputText value="#{tarefaListaBean.tarefaSelecionada.deadline}">
+                            <f:convertDateTime type="localDate" pattern="dd/MM/yyyy"/>
+                        </h:outputText>
+                    </dd>
+                    <dt>Situação</dt>
+                    <dd>
+                        #{tarefaListaBean.tarefaSelecionada.situacao.descricao}
+                        <h:outputText value="Atrasada" styleClass="texto-atrasada"
+                                      rendered="#{tarefaListaBean.atrasada(tarefaListaBean.tarefaSelecionada)}"/>
+                    </dd>
+                </dl>
+            </h:panelGroup>
+        </p:dialog>
     </ui:define>
 </ui:composition>

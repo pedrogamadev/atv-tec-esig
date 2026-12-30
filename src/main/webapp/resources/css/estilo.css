@@ -91,3 +91,22 @@ body {
     color: #b71c1c;
     font-weight: 600;
 }
+
+.detalhes dt {
+    font-weight: 600;
+}
+
+.detalhes dd {
+    margin: 0 0 0.75rem;
+    overflow-wrap: anywhere;
+}
+
+/* mantém as quebras de linha digitadas no cadastro */
+.descricao {
+    white-space: pre-line;
+}
+
+/* a largura fixa da janela passaria da tela no celular */
+.ui-dialog {
+    max-width: 95vw;
+}
