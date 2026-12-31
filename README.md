@@ -4,7 +4,7 @@ Um sistema simples para organizar tarefas: você cadastra, edita, conclui, exclu
 
 Projeto feito para a atividade técnica de Estágio Pessoa Desenvolvedora Java da ESIG Group.
 
-**Link da aplicação publicada:** em breve.
+**Link da aplicação publicada:** https://gerenciador-tarefas-pjh8.onrender.com
 
 ## O que foi feito
 
@@ -14,7 +14,7 @@ Projeto feito para a atividade técnica de Estágio Pessoa Desenvolvedora Java d
 | b) Dados no PostgreSQL | Feito | As tabelas são criadas sozinhas na primeira execução |
 | c) JPA | Feito | Hibernate 6 |
 | d) Testes de unidade | Feito | 27 testes das regras de negócio, com JUnit 5 e Mockito |
-| e) Publicação em nuvem | Preparado, falta publicar | Dockerfile pronto e conexão com o banco por variáveis de ambiente |
+| e) Publicação em nuvem | Feito | Publicado no Render, com Docker e PostgreSQL |
 | f) Outros diferenciais | Feito | Veja a lista abaixo |
 
 Diferenciais incluídos:
@@ -139,6 +139,8 @@ tela (.xhtml) -> Bean -> Service -> Repository -> JPA/Hibernate -> PostgreSQL
 | `.../tarefas/config` | A conexão com o banco e o controle das transações |
 | `src/main/resources/db/migration` | Os scripts SQL que criam as tabelas |
 | `src/test` | Os testes de unidade |
+
+Os [diagramas técnicos](docs/diagramas.md) mostram a arquitetura, o banco e as principais regras.
 
 ## Tecnologias
 
