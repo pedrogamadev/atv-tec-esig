@@ -140,6 +140,8 @@ tela (.xhtml) -> Bean -> Service -> Repository -> JPA/Hibernate -> PostgreSQL
 | `src/main/resources/db/migration` | Os scripts SQL que criam as tabelas |
 | `src/test` | Os testes de unidade |
 
+Os [diagramas técnicos](docs/diagramas.md) mostram a arquitetura, o banco e as principais regras.
+
 ## Tecnologias
 
 - Java 17, Maven e Apache Tomcat 10.1
